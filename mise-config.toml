@@ -22,6 +22,7 @@ herdr = "latest"
 "github:roborev-dev/roborev" = "latest"
 gcloud = "502.0.0"
 "aqua:1password/cli" = "2.33.1"
+"npm:@googleworkspace/cli" = "0.22.5"
 
 [settings.python]
 compile = true
