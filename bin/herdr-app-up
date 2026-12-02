@@ -1,0 +1,37 @@
+#!/usr/bin/env zsh
+# Open the Herdr desktop app with a space for each core repo. Idempotent:
+# repos that already have a space (matched by name) are skipped.
+# Desktop-app counterpart of herdr-up (which drives the herdr TUI).
+set -euo pipefail
+
+CODE="$HOME/code"
+REPOS=(platform-new prediction-service chief-of-staff infra fd-factory neo-bots security-questionnaires marketing-site-new harness-plugins neo-gists)
+# Repos whose mise.local.toml should be visible to worktrees, which live under
+# $CODE/.worktrees/<repo>/<branch> (see worktrees.directory in herdr-app/settings.json).
+MISE_REPOS=(platform-new prediction-service infra fd-factory neo-bots)
+
+for repo in $MISE_REPOS; do
+  src="$CODE/$repo/mise.local.toml"
+  [[ -f "$src" ]] || continue
+  mkdir -p "$CODE/.worktrees/$repo"
+  ln -sf "$src" "$CODE/.worktrees/$repo/mise.local.toml"
+  mise trust --quiet "$CODE/.worktrees/$repo/mise.local.toml"
+done
+
+if ! herdr-app status >/dev/null 2>&1; then
+  open -a "$HOME/Applications/Herdr.app"
+  for _ in {1..100}; do
+    herdr-app status >/dev/null 2>&1 && break
+    sleep 0.1
+  done
+fi
+
+existing=$(herdr-app ls | jq -r '.spaces[].name // empty')
+
+for repo in $REPOS; do
+  [[ -d "$CODE/$repo" ]] || { echo "skip $repo: $CODE/$repo not found" >&2; continue; }
+  grep -qxF "$repo" <<<"$existing" && continue
+  herdr-app do space.new --name "$repo" --folder "$CODE/$repo" --focus false >/dev/null
+done
+
+open -a "$HOME/Applications/Herdr.app"

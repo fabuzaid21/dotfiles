@@ -4,7 +4,7 @@
 set -euo pipefail
 
 CODE="$HOME/code"
-REPOS=(platform-new prediction-service chief-of-staff infra fd-factory neo-bots security-questionnaires marketing-site-new)
+REPOS=(platform-new prediction-service chief-of-staff infra fd-factory neo-bots security-questionnaires marketing-site-new harness-plugins neo-gists)
 # Repos whose mise.local.toml should be visible to herdr worktrees, which live
 # under $CODE/.worktrees/<repo>/<branch> (see worktrees.directory in herdr config).
 MISE_REPOS=(platform-new prediction-service infra fd-factory neo-bots)

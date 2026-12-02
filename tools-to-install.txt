@@ -9,6 +9,7 @@ exa:	https://the.exa.website/
 fig:	https://fig.io/
 fx:	https://github.com/antonmedv/fx
 ghcup:	https://www.haskell.org/ghcup/
+herdr-app:	https://herdr.dev/download/ (curl -fsSL https://releases.herdr.dev/app/install.sh | sh)
 jq:	https://stedolan.github.io/jq/
 oh-my-zsh:	https://ohmyz.sh/
 powerlevel10k:	https://github.com/romkatv/powerlevel10k

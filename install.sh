@@ -28,6 +28,13 @@ for dir in "ghostty"; do
   ln -sfn ${CURR_DIR}/${dir}-config .config/${dir}/config
 done 
 
+# Herdr desktop app (~/.config/herdr-app holds app-generated files too, so link only ours)
+mkdir -p .config/herdr-app/themes
+ln -sfn ${CURR_DIR}/herdr-app/settings.json .config/herdr-app/settings.json
+for theme in ${CURR_DIR}/herdr-app/themes/*.json; do
+  ln -sfn ${theme} .config/herdr-app/themes/$(basename ${theme})
+done
+
 # Scripts: symlink everything in bin/ into ~/.local/bin
 mkdir -p .local/bin
 for script in ${CURR_DIR}/bin/*; do
