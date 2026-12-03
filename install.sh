@@ -34,6 +34,14 @@ ln -sfn ${CURR_DIR}/herdr-app/settings.json .config/herdr-app/settings.json
 for theme in ${CURR_DIR}/herdr-app/themes/*.json; do
   ln -sfn ${theme} .config/herdr-app/themes/$(basename ${theme})
 done
+mkdir -p .config/herdr-app/layouts
+for layout in ${CURR_DIR}/herdr-app/layouts/*.json; do
+  ln -sfn ${layout} .config/herdr-app/layouts/$(basename ${layout})
+done
+mkdir -p .config/herdr-app/mods
+for mod in ${CURR_DIR}/herdr-app/mods/*/; do
+  ln -sfn ${mod%/} .config/herdr-app/mods/$(basename ${mod})
+done
 
 # Scripts: symlink everything in bin/ into ~/.local/bin
 mkdir -p .local/bin

@@ -1,3 +1,7 @@
 *.swp
 .bashrc.local
 .zshrc.local
+
+# Herdr app writes these into every mod folder
+herdr-app/mods/*/jsconfig.json
+herdr-app/mods/*/*.d.ts

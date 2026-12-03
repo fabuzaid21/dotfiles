@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "title": "Factory",
+  "palette": [
+    { "title": "Toggle Factory panel", "command": "layout.toggle", "args": { "id": "factory" }, "words": "linear fd factory tickets" }
+  ]
+}
