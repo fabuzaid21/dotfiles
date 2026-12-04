@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "title": "My PRs",
+  "palette": [
+    { "title": "Toggle My PRs panel", "command": "layout.toggle", "args": { "id": "my-prs" }, "words": "github pull requests misc untracked" }
+  ]
+}

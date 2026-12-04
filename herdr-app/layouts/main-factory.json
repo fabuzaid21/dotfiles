@@ -61,6 +61,17 @@
               "content": {
                 "mod": "linear-factory"
               }
+            },
+            {
+              "id": "my-prs",
+              "type": "block",
+              "size": {
+                "weight": 1
+              },
+              "min": 90,
+              "content": {
+                "mod": "my-prs"
+              }
             }
           ]
         },
