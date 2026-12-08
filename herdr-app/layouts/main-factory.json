@@ -63,14 +63,31 @@
               }
             },
             {
-              "id": "my-prs",
+              "id": "tracked-prs",
               "type": "block",
               "size": {
                 "weight": 1
               },
               "min": 90,
               "content": {
-                "mod": "my-prs"
+                "mod": "my-prs",
+                "props": {
+                  "mode": "tracked"
+                }
+              }
+            },
+            {
+              "id": "untracked-prs",
+              "type": "block",
+              "size": {
+                "weight": 1
+              },
+              "min": 90,
+              "content": {
+                "mod": "my-prs",
+                "props": {
+                  "mode": "untracked"
+                }
               }
             }
           ]

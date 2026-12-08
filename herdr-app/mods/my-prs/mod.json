@@ -2,6 +2,7 @@
   "place": "none",
   "title": "My PRs",
   "palette": [
-    { "title": "Toggle My PRs panel", "command": "layout.toggle", "args": { "id": "my-prs" }, "words": "github pull requests misc untracked" }
+    { "title": "Toggle Tracked PRs panel", "command": "layout.toggle", "args": { "id": "tracked-prs" }, "words": "github pull requests linear tickets tracked" },
+    { "title": "Toggle Untracked PRs panel", "command": "layout.toggle", "args": { "id": "untracked-prs" }, "words": "github pull requests misc untracked" }
   ]
 }
