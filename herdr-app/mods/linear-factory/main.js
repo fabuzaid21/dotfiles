@@ -1,6 +1,7 @@
 // Linear issues I delegated to FD Factory, grouped by where they are, and the Triage
 // follow-ups the Factory filed for me.
-// Reads a Linear personal API key from ~/.config/linear/api-key (lin_api_...).
+// Reads a Linear personal API key from ~/.config/linear/api-key (lin_api_...), and gets the
+// review status of linked PRs from `gh api graphql` (whatever account `gh auth` uses).
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
@@ -131,12 +132,33 @@ function ago(iso) {
   return h < 24 ? `${h}h` : `${Math.floor(h / 24)}d`;
 }
 
-const prOf = (issue) =>
-  issue.attachments?.nodes?.find((a) => /github\.com\/.+\/pull\/\d+/.test(a.url))?.url ?? null;
+const prsOf = (issue) =>
+  (issue.attachments?.nodes ?? []).map((a) => a.url).filter((url) => /github\.com\/.+\/pull\/\d+/.test(url));
+
+const REVIEW = {
+  APPROVED: { label: "approved", color: "done" },
+  CHANGES_REQUESTED: { label: "changes requested", color: "blocked" },
+  REVIEW_REQUIRED: { label: "needs review", color: "dim" },
+};
+
+// Map from PR url to {state, isDraft, reviewDecision}. gh exits non-zero if any one PR can't
+// be read but still prints the rest, so only a reply with no data at all is an error.
+async function fetchPrs(urls) {
+  if (!urls.length) return new Map();
+  const fields = urls.map((url, i) =>
+    `p${i}: resource(url: ${JSON.stringify(url)}) { ... on PullRequest { state isDraft reviewDecision } }`);
+  const res = await exec("gh", ["api", "graphql", "-f", `query=query { ${fields.join(" ")} }`]);
+  let data = null;
+  try { data = JSON.parse(res.stdout).data; } catch {}
+  if (!data) throw new Error(res.stderr.trim() || `gh exited ${res.code}`);
+  return new Map(urls.map((url, i) => [url, data[`p${i}`]]).filter(([, pr]) => pr?.state));
+}
 
 export default class LinearFactory extends View {
   init(_props, cx) {
     this.data = null; // { delegated: [], followups: [] }
+    this.prs = new Map(); // PR url -> review status
+    this.prError = null;
     this.error = null;
     this.loading = false;
     this.fetchedAt = null;
@@ -174,6 +196,14 @@ export default class LinearFactory extends View {
         };
         this.error = null;
         this.fetchedAt = Date.now();
+        cx.notify(); // show the issues without waiting for GitHub
+        try {
+          this.prs = await fetchPrs([...new Set(this.data.delegated.flatMap(prsOf))]);
+          this.prError = null;
+        } catch (e) {
+          this.prs = new Map(); // no status beats a stale "approved"
+          this.prError = String(e?.message ?? e);
+        }
       } catch (e) {
         this.error = String(e?.message ?? e);
       } finally {
@@ -206,7 +236,12 @@ export default class LinearFactory extends View {
   }
 
   row(t, issue) {
-    const pr = prOf(issue);
+    // An issue can link several PRs: prefer the open one, and only it gets a review status.
+    const urls = prsOf(issue);
+    const openPr = urls.find((url) => this.prs.get(url)?.state === "OPEN");
+    const pr = openPr ?? urls[0] ?? null;
+    const status = this.prs.get(openPr);
+    const review = status?.isDraft ? { label: "draft", color: "dim" } : REVIEW[status?.reviewDecision];
     const followup = issue.createdAt != null;
     const kind = followup ? kindOf(issue) : null;
     const title = followup ? issue.title.replace(/^Docs check:\s*/, "") : issue.title;
@@ -226,7 +261,11 @@ export default class LinearFactory extends View {
                 .when(kind != null, (el) => el.child(div().text_color(t.muted).child(kind)))
                 .when(issue.via != null, (el) => el.child(div().text_color(t.accent).child(`↳ ${issue.via}`)))
                 .when(issue.via == null && issue.assignee?.isMe !== true, (el) => el.child(div().text_color(t.accent).child("mentioned"))))
-              .when(!followup, (el) => el.child(div().child(issue.state.name)))
+              // The review status replaces the state name: there's no room for both, and the
+              // dot still has the state's color.
+              .when(!followup, (el) => el.child(review
+                ? div().flex_none().text_color(t[review.color]).child(review.label)
+                : div().child(issue.state.name)))
               .child(div().child(ago(issue.updatedAt ?? issue.createdAt)))
               .when(pr != null, (el) =>
                 el.child(
@@ -262,7 +301,10 @@ export default class LinearFactory extends View {
     } else if (!this.data.delegated.length && !this.data.followups.length) {
       body = div().p(12).text_size(12).text_color(t.dim).child("Nothing from the Factory.");
     } else {
-      body = v_flex().pb(8).children(SECTIONS.map((s) => this.section(t, s)).filter(Boolean));
+      body = v_flex().pb(8)
+        .when(this.prError != null, (el) =>
+          el.child(div().px(16).pt(4).text_size(11).text_color(t.blocked).child(`No PR status: ${this.prError}`)))
+        .children(SECTIONS.map((s) => this.section(t, s)).filter(Boolean));
     }
     if (narrow()) {
       const n = this.data ? this.data.followups.length : null;
